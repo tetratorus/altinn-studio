@@ -18,7 +18,7 @@ revisions, SDK/tool/image versions, licensing, dependency classification).
       │ gateway (nginx, TLS from local CA)                                             │
       │  app.local.altinn.cloud → app          local.altinn.cloud/<svc>/ → platform    │
       │  mockporten.local…      → mockporten   keyvault.local…:8443     → lowkey-vault │
-      │  subscriber.local…      → subscriber   pdf/workflow-engine.local… → pdf3/wfe   │
+      │  subscriber.local…      → subscriber   (workflow-engine: internal only)        │
       └──┬─────────────┬──────────────┬─────────────┬──────────────┬──────────────────┘
          │             │              │             │              │
    ┌─────▼─────┐  ┌────▼─────┐  ┌─────▼──────┐ ┌────▼────┐  ┌──────▼──────┐

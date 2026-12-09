@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using WorkflowEngine.Commands.Extensions;
 using WorkflowEngine.Models;
 using WorkflowEngine.Resilience;
@@ -16,29 +17,39 @@ namespace WorkflowEngine.Commands.Webhook;
 /// <summary>
 /// Handles "webhook" commands by making HTTP requests to arbitrary endpoints.
 /// If <c>Command.Data</c> includes a <c>payload</c>, sends a POST; otherwise sends a GET.
+/// Destinations are restricted by <see cref="WebhookSettings"/>, enforced by <see cref="WebhookDestinationGuard"/>.
 /// </summary>
 public sealed class WebhookCommand : Command<WebhookCommandData>
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConcurrencyLimiter _limiter;
     private readonly ILogger<WebhookCommand> _logger;
+    private readonly WebhookSettings _settings;
 
     private const string CommandTypeId = "webhook";
+
+    /// <summary>
+    /// Name of the <see cref="HttpClient"/> registered by <c>AddWebhookCommand()</c>.
+    /// </summary>
+    public const string HttpClientName = "WorkflowEngine.Webhook";
 
     /// <inheritdoc/>
     public override string CommandType => CommandTypeId;
 
     /// <summary>
-    /// Creates a new <see cref="WebhookCommand"/> with the supplied HTTP client factory, concurrency limiter, and logger.
+    /// Creates a new <see cref="WebhookCommand"/> with the supplied HTTP client factory, concurrency limiter,
+    /// destination policy, and logger.
     /// </summary>
     public WebhookCommand(
         IHttpClientFactory httpClientFactory,
         IConcurrencyLimiter limiter,
+        IOptions<WebhookSettings> settings,
         ILogger<WebhookCommand> logger
     )
     {
         _httpClientFactory = httpClientFactory;
         _limiter = limiter;
+        _settings = settings.Value;
         _logger = logger;
     }
 
@@ -54,8 +65,12 @@ public sealed class WebhookCommand : Command<WebhookCommandData>
         if (commandData is null || string.IsNullOrWhiteSpace(commandData.Uri))
             return new CommandValidationResult.Invalid("Webhook command requires a 'uri' in command data");
 
-        if (!Uri.TryCreate(commandData.Uri, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(commandData.Uri, UriKind.Absolute, out var uri))
             return new CommandValidationResult.Invalid($"Webhook uri '{commandData.Uri}' is not a valid absolute URI");
+
+        var refusal = WebhookDestinationGuard.Validate(uri, _settings);
+        if (refusal is not null)
+            return new CommandValidationResult.Invalid(refusal);
 
         return new CommandValidationResult.Valid();
     }
@@ -76,14 +91,41 @@ public sealed class WebhookCommand : Command<WebhookCommandData>
         );
 
         using var slot = await _limiter.AcquireHttpSlot(activity?.Context, cancellationToken);
-        using var httpClient = _httpClientFactory.CreateClient();
+        using var httpClient = _httpClientFactory.CreateClient(HttpClientName);
 
         var endpoint = commandData.Uri.ToUri(UriKind.Absolute);
 
-        using var response = commandData.Payload is not null
-            ? await Post(httpClient, endpoint, commandData.Payload, commandData.ContentType, context, cancellationToken)
-            : await Get(httpClient, endpoint, context, cancellationToken);
+        var refusal = WebhookDestinationGuard.Validate(endpoint, _settings);
+        if (refusal is not null)
+            return ExecutionResult.CriticalError(refusal);
 
+        try
+        {
+            using var response = commandData.Payload is not null
+                ? await Post(
+                    httpClient,
+                    endpoint,
+                    commandData.Payload,
+                    commandData.ContentType,
+                    context,
+                    cancellationToken
+                )
+                : await Get(httpClient, endpoint, context, cancellationToken);
+
+            return await ClassifyResponse(response, context, cancellationToken);
+        }
+        catch (HttpRequestException e) when (e.InnerException is WebhookDestinationBlockedException blocked)
+        {
+            return ExecutionResult.CriticalError(blocked.Message);
+        }
+    }
+
+    private static async Task<ExecutionResult> ClassifyResponse(
+        HttpResponseMessage response,
+        CommandExecutionContext context,
+        CancellationToken cancellationToken
+    )
+    {
         if (response.IsSuccessStatusCode)
             return ExecutionResult.Success();
 

@@ -37,6 +37,9 @@ public sealed class EngineWebApplicationFactory<TProgram> : WebApplicationFactor
                 config.AddJsonStream(
                     """
                     {
+                      "WebhookSettings": {
+                        "AllowPrivateNetworks": true
+                      },
                       "EngineSettings": {
                         "Concurrency": {
                           "MaxWorkers": 10

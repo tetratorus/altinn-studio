@@ -81,6 +81,7 @@ internal sealed record WorkflowEngineTestFixture(
             )
         );
 
+        services.AddSingleton(Options.Create(new WebhookSettings { AllowPrivateNetworks = true }));
         services.AddSingleton<ICommand, WebhookCommand>();
         services.AddSingleton<ICommandRegistry, CommandRegistry>();
         services.AddSingleton(TimeProvider.System);

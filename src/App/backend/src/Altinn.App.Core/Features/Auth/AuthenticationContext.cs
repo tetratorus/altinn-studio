@@ -8,7 +8,6 @@ using Altinn.App.Core.Internal.Registers;
 using Altinn.App.Core.Internal.WorkflowEngine.Authentication;
 using Altinn.App.Core.Models;
 using Altinn.Platform.Register.Models;
-using AltinnCore.Authentication.Utils;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
@@ -67,7 +66,7 @@ internal sealed class AuthenticationContext : IAuthenticationContext
             {
                 var appSettings = _appSettings.CurrentValue;
                 var generalSettings = _generalSettings.CurrentValue;
-                var token = JwtTokenUtil.GetTokenFromContext(httpContext, appSettings.RuntimeCookieName);
+                var token = RequestTokenSource.GetToken(httpContext, appSettings.RuntimeCookieName);
                 bool isNewLocaltestToken = false;
                 JwtSecurityToken? parsedToken = null;
                 if (!string.IsNullOrWhiteSpace(token))

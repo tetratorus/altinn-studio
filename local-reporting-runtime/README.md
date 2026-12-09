@@ -150,7 +150,9 @@ MockPorten login: shared password `LRR_MOCKPORTEN_PASSWORD` (default `lrr-synthe
 
 Non-secret configuration examples: `.env.example` (all values have dev defaults), and every service's
 environment in `docker-compose.yml`. No secret is committed; `.env`, `certs/`, `data/`, `logs/` are
-ignored.
+ignored. The workflow-engine callback signing code (`LRR_WORKFLOW_CALLBACK_CODE`) is generated per
+deployment into `.env` by `scripts/lib.sh`; delete that line and restart to rotate it. The engine calls
+the app directly on the internal network, and the gateway refuses `workflow-engine-callbacks` routes.
 
 ## 6. Browser demonstration
 

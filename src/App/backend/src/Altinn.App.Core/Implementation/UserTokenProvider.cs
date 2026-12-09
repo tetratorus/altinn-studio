@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Altinn.App.Core.Configuration;
+using Altinn.App.Core.Features.Auth;
 using Altinn.App.Core.Internal.Auth;
-using AltinnCore.Authentication.Utils;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
@@ -38,6 +38,8 @@ public class UserTokenProvider : IUserTokenProvider
     /// <returns>The JSON Web Token of the current user.</returns>
     public string GetUserToken()
     {
-        return JwtTokenUtil.GetTokenFromContext(_httpContextAccessor.HttpContext, _jwtCookieName);
+        var httpContext =
+            _httpContextAccessor.HttpContext ?? throw new InvalidOperationException("No HTTP context available");
+        return RequestTokenSource.GetToken(httpContext, _jwtCookieName);
     }
 }

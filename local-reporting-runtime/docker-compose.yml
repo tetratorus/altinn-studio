@@ -632,7 +632,8 @@ services:
       ConnectionStrings__WorkflowEngine: Host=postgres;Port=5432;Database=workflow_engine;Username=workflow_engine;Password=Password
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
       OTEL_SERVICE_NAME: workflow-engine
-      AppCommandSettings__CommandEndpoint: https://app.${LRR_DOMAIN:-local.altinn.cloud}/{Org}/{App}/instances/{InstanceOwnerPartyId}/{InstanceGuid}/workflow-engine-callbacks/
+      # Callbacks go straight to the app on the internal network; the public gateway refuses this route.
+      AppCommandSettings__CommandEndpoint: http://app:5005/{Org}/{App}/instances/{InstanceOwnerPartyId}/{InstanceGuid}/workflow-engine-callbacks/
 
   pdf3:
     image: ghcr.io/altinn/altinn-studio/runtime-pdf3-worker:694406e93c
@@ -702,9 +703,10 @@ services:
       # Altinn.Common.AccessTokenClient 1.x (used by the app libs) only supports folder + file name.
       AccessTokenSettings__AccessTokenSigningKeysFolder: /certs/
       AccessTokenSettings__AccessTokenSigningCertificateFileName: platform-access-token.pfx
-      # Workflow-engine callback code: the app both mints and verifies this token (same as studioctl's local default)
-      AppCodes__WorkflowEngineCallback__0__Id: local-dev
-      AppCodes__WorkflowEngineCallback__0__Code: LOCAL-DEV-ONLY-workflow-engine-callback-secret
+      # Workflow-engine callback code: the app both mints and verifies this token. Generated per deployment
+      # into the git-ignored .env by scripts/lib.sh; never commit a literal value here.
+      AppCodes__WorkflowEngineCallback__0__Id: lrr
+      AppCodes__WorkflowEngineCallback__0__Code: ${LRR_WORKFLOW_CALLBACK_CODE:?run scripts/up.sh}
       AppCodes__WorkflowEngineCallback__0__IssuedAt: "2020-01-01T00:00:00Z"
       AppCodes__WorkflowEngineCallback__0__ExpiresAt: "2999-01-01T00:00:00Z"
     healthcheck:

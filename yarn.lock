@@ -7243,7 +7243,7 @@ __metadata:
     "@typescript/native": "npm:typescript@7.0.2"
     axios: "npm:1.19.0"
     classnames: "npm:2.5.1"
-    i18next: "npm:25.10.10"
+    i18next: "npm:26.3.4"
     jest: "npm:29.7.0"
     posthog-js: "npm:1.414.0"
     react: "npm:19.2.8"
@@ -7485,7 +7485,7 @@ __metadata:
     "@typescript/native": "npm:typescript@7.0.2"
     axios: "npm:1.19.0"
     classnames: "npm:2.5.1"
-    i18next: "npm:25.10.10"
+    i18next: "npm:26.3.4"
     jest: "npm:29.7.0"
     posthog-js: "npm:1.414.0"
     react: "npm:19.2.8"
@@ -12444,17 +12444,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:25.10.10":
-  version: 25.10.10
-  resolution: "i18next@npm:25.10.10"
-  dependencies:
-    "@babel/runtime": "npm:^7.29.2"
+"i18next@npm:26.3.4":
+  version: 26.3.4
+  resolution: "i18next@npm:26.3.4"
   peerDependencies:
     typescript: ^5 || ^6
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/ee4f6ba360902a2f0550cfeef234c9e68a67487b575d204e89bdf2f2db647934aa3900a39c64174b9201a8979e455d0bf8f56b57934c34fc8f9aa3b430cb152d
+  checksum: 10/133ba9a5f76c1d57337f0dcc1b0ab0ff987714a1863813dcc95024531074c6d92603a19b0bac9c16a6b04c734742d8d098da0c222bef5a9562bdde231ea4b221
   languageName: node
   linkType: hard
 
@@ -18787,7 +18785,7 @@ __metadata:
     eslint-plugin-storybook: "npm:10.5.7"
     eslint-plugin-testing-library: "npm:7.16.2"
     glob: "npm:11.1.0"
-    i18next: "npm:25.10.10"
+    i18next: "npm:26.3.4"
     identity-obj-proxy: "npm:3.0.0"
     jest: "npm:29.7.0"
     jest-environment-jsdom: "npm:29.7.0"
